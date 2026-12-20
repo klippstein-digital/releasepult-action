@@ -1,0 +1,136 @@
+name: Releasepult Check
+description: CRA-oriented CycloneDX & SPDX SBOM, VEX and lockfile validation with the Releasepult CLI (ghcr.io/klippstein-digital/releasepult-cli)
+author: Klippstein Digital
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  file:
+    description: Path to the SBOM (CycloneDX or SPDX JSON), VEX document or lockfile, relative to the workspace
+    required: true
+  profile:
+    description: Check profiles (aliases or pinned IDs, comma-separated)
+    required: false
+    default: bsi-2.1,cisa-2026
+  fail-on:
+    description: Fail threshold, error or warning
+    required: false
+    default: error
+  lang:
+    description: Finding language (de, en, fr, es, it)
+    required: false
+    default: en
+  sarif:
+    description: SARIF output file, relative to the workspace
+    required: false
+    default: releasepult.sarif
+  junit:
+    description: JUnit output file, relative to the workspace
+    required: false
+    default: releasepult.junit.xml
+  image-tag:
+    description: Tag of ghcr.io/klippstein-digital/releasepult-cli to run
+    required: false
+    default: v1.0.0
+  upload:
+    description: Optional Plus archive upload after a successful check (set to "true")
+    required: false
+    default: "false"
+  endpoint:
+    description: API base URL for the optional upload
+    required: false
+    default: ""
+  product-id:
+    description: Product ID for the optional upload
+    required: false
+    default: ""
+  version:
+    description: Release version for the optional upload
+    required: false
+    default: ""
+  placed-on-market:
+    description: Placed on market (YYYY-MM-DD) for the optional upload
+    required: false
+    default: ""
+  support-until:
+    description: Support end (YYYY-MM-DD) for the optional upload
+    required: false
+    default: ""
+outputs:
+  verdict:
+    description: pass, warn or fail
+    value: ${{ steps.check.outputs.verdict }}
+  exit-code:
+    description: CLI exit code (0 pass/warn, 1 fail, 2 usage or input error)
+    value: ${{ steps.check.outputs.exit-code }}
+  sarif-file:
+    description: Path to the SARIF file
+    value: ${{ steps.check.outputs.sarif-file }}
+  junit-file:
+    description: Path to the JUnit file
+    value: ${{ steps.check.outputs.junit-file }}
+runs:
+  using: composite
+  steps:
+    - name: Releasepult Check
+      id: check
+      shell: bash
+      env:
+        RP_FILE: ${{ inputs.file }}
+        RP_PROFILE: ${{ inputs.profile }}
+        RP_FAIL_ON: ${{ inputs.fail-on }}
+        RP_LANG: ${{ inputs.lang }}
+        RP_SARIF: ${{ inputs.sarif }}
+        RP_JUNIT: ${{ inputs.junit }}
+        RP_IMAGE_TAG: ${{ inputs.image-tag }}
+      run: |
+        set -uo pipefail
+        IMAGE="ghcr.io/klippstein-digital/releasepult-cli:${RP_IMAGE_TAG}"
+        docker pull --quiet "$IMAGE" >/dev/null
+        set +e
+        docker run --rm \
+          --user "$(id -u):$(id -g)" \
+          -v "$GITHUB_WORKSPACE:/work" -w /work \
+          "$IMAGE" check "$RP_FILE" \
+          --profile "$RP_PROFILE" \
+          --fail-on "$RP_FAIL_ON" \
+          --lang "$RP_LANG" \
+          --format json \
+          --output releasepult-report.json \
+          --report "sarif=${RP_SARIF}" \
+          --report "junit=${RP_JUNIT}"
+        CODE=$?
+        set -e
+        VERDICT="fail"
+        if [[ -f releasepult-report.json ]]; then
+          VERDICT="$(sed -n 's/.*"verdict"[[:space:]]*:[[:space:]]*"\([a-z]*\)".*/\1/p' releasepult-report.json | head -n 1)"
+          VERDICT="${VERDICT:-fail}"
+        fi
+        {
+          echo "verdict=${VERDICT}"
+          echo "exit-code=${CODE}"
+          echo "sarif-file=${RP_SARIF}"
+          echo "junit-file=${RP_JUNIT}"
+        } >> "$GITHUB_OUTPUT"
+        exit "$CODE"
+    - name: Releasepult Upload
+      if: ${{ inputs.upload == 'true' }}
+      shell: bash
+      env:
+        RP_FILE: ${{ inputs.file }}
+        RP_ENDPOINT: ${{ inputs.endpoint }}
+        RP_PRODUCT_ID: ${{ inputs.product-id }}
+        RP_VERSION: ${{ inputs.version }}
+        RP_PLACED: ${{ inputs.placed-on-market }}
+        RP_SUPPORT: ${{ inputs.support-until }}
+        RP_IMAGE_TAG: ${{ inputs.image-tag }}
+      run: |
+        set -euo pipefail
+        ARGS=(upload "$RP_FILE" --endpoint "$RP_ENDPOINT" --product-id "$RP_PRODUCT_ID" --version "$RP_VERSION")
+        if [[ -n "$RP_PLACED" ]]; then ARGS+=(--placed-on-market "$RP_PLACED"); fi
+        if [[ -n "$RP_SUPPORT" ]]; then ARGS+=(--support-until "$RP_SUPPORT"); fi
+        docker run --rm \
+          --user "$(id -u):$(id -g)" \
+          -e RELEASEPULT_API_TOKEN \
+          -v "$GITHUB_WORKSPACE:/work" -w /work \
+          "ghcr.io/klippstein-digital/releasepult-cli:${RP_IMAGE_TAG}" "${ARGS[@]}"
