@@ -31,7 +31,7 @@ inputs:
   image-tag:
     description: Tag of ghcr.io/klippstein-digital/releasepult-cli to run
     required: false
-    default: v1.0.0
+    default: v1.0.1
   upload:
     description: Optional Plus archive upload after a successful check (set to "true")
     required: false
