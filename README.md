@@ -9,7 +9,7 @@ Official GitHub Action for **Releasepult**: CRA-oriented CycloneDX & SPDX SBOM, 
 
 Website: <https://www.releasepult.com> · API docs: <https://www.releasepult.com/api-docs/>
 
-This repository contains only the Action wrapper. The CLI runs from the public image `ghcr.io/klippstein-digital/releasepult-cli:v1.0.0` (pinned by default); no source checkout is needed.
+This repository contains only the Action wrapper. The CLI runs from the public image `ghcr.io/klippstein-digital/releasepult-cli:v1.0.1` (pinned by default); no source checkout is needed.
 
 ## Usage
 
@@ -49,7 +49,7 @@ Pin a different CLI image tag:
       - uses: klippstein-digital/releasepult-action@v1
         with:
           file: sbom.cdx.json
-          image-tag: v1.0.0
+          image-tag: v1.0.1
 ```
 
 Optional Plus archive upload (token from the environment, never logged):
@@ -78,7 +78,7 @@ The Action needs a Linux runner with Docker (for example `ubuntu-latest`).
 | `lang` | no | `en` | Finding language: `de`, `en`, `fr`, `es`, `it` |
 | `sarif` | no | `releasepult.sarif` | SARIF output file |
 | `junit` | no | `releasepult.junit.xml` | JUnit output file |
-| `image-tag` | no | `v1.0.0` | Tag of `ghcr.io/klippstein-digital/releasepult-cli` |
+| `image-tag` | no | `v1.0.1` | Tag of `ghcr.io/klippstein-digital/releasepult-cli` |
 | `upload` | no | `false` | Set to `true` for the optional Plus archive upload |
 | `endpoint` | no | | API base URL for the upload |
 | `product-id` | no | | Product ID for the upload |
