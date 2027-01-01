@@ -6,7 +6,7 @@ branding:
   color: green
 inputs:
   file:
-    description: Path to the SBOM (CycloneDX or SPDX JSON), VEX document or lockfile, relative to the workspace
+    description: Path to the SBOM (CycloneDX or SPDX, JSON or XML), VEX document or lockfile, relative to the workspace
     required: true
   profile:
     description: Check profiles (aliases or pinned IDs, comma-separated)
@@ -31,7 +31,7 @@ inputs:
   image-tag:
     description: Tag of ghcr.io/klippstein-digital/releasepult-cli to run
     required: false
-    default: v1.0.2
+    default: v1.1.0
   upload:
     description: Optional Plus archive upload after a successful check (set to "true")
     required: false

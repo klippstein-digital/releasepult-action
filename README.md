@@ -9,7 +9,7 @@ Official GitHub Action for **Releasepult**: CRA-oriented CycloneDX & SPDX SBOM, 
 
 Website: <https://www.releasepult.com> · API docs: <https://www.releasepult.com/api-docs/>
 
-This repository contains only the Action wrapper. The CLI runs from the public image `ghcr.io/klippstein-digital/releasepult-cli:v1.0.2` (pinned by default); no source checkout is needed.
+This repository contains only the Action wrapper. The CLI runs from the public image `ghcr.io/klippstein-digital/releasepult-cli:v1.1.0` (pinned by default); no source checkout is needed.
 
 ## Usage
 
@@ -49,7 +49,7 @@ Pin a different CLI image tag:
       - uses: klippstein-digital/releasepult-action@v1
         with:
           file: sbom.cdx.json
-          image-tag: v1.0.2
+          image-tag: v1.1.0
 ```
 
 Optional Plus archive upload (token from the environment, never logged):
@@ -72,13 +72,13 @@ The Action needs a Linux runner with Docker (for example `ubuntu-latest`).
 
 | Input | Required | Default | Description |
 | --- | --- | --- | --- |
-| `file` | yes | | Path to the SBOM (CycloneDX or SPDX JSON), VEX document or lockfile |
+| `file` | yes | | Path to the SBOM (CycloneDX or SPDX, JSON or XML), VEX document or lockfile |
 | `profile` | no | `bsi-2.1,cisa-2026` | Check profiles (aliases or pinned IDs, comma-separated) |
 | `fail-on` | no | `error` | `error` or `warning` |
 | `lang` | no | `en` | Finding language: `de`, `en`, `fr`, `es`, `it` |
 | `sarif` | no | `releasepult.sarif` | SARIF output file |
 | `junit` | no | `releasepult.junit.xml` | JUnit output file |
-| `image-tag` | no | `v1.0.2` | Tag of `ghcr.io/klippstein-digital/releasepult-cli` |
+| `image-tag` | no | `v1.1.0` | Tag of `ghcr.io/klippstein-digital/releasepult-cli` |
 | `upload` | no | `false` | Set to `true` for the optional Plus archive upload |
 | `endpoint` | no | | API base URL for the upload |
 | `product-id` | no | | Product ID for the upload |
